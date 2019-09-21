@@ -24,4 +24,38 @@
 1. 其他小工具：XML解析、JSON/XML优美的缩进格式输出、格式转换、加密转码、缓存、数据库连接池、数据库操作工具等。
 1. 方便支持数学归纳法的不可变列表。
 
+## 对JSON格式数据集的SQL查询和统计
 ***
+
+`import j.m.XList;`
+`import j.m.XMap;`
+`public class Main `
+`{`
+    `public static void main(String[] args) `
+    `{`
+        `String data = "{'students':["`
+             `+ "{'id':1,'name':'a','age':22,'money':2000.00},"`
+             `+ "{'id':2,'name':'b','age':45,'money':2849.99},"`
+             `+ "{'id':3,'name':'c','age':35,'money':2356.50},"`
+             `+ "{'id':4,'name':'d','age':55,'money':10000.00},"`
+             `+ "{'id':5,'name':'e','age':35,'money':3478.99},"`
+             `+ "{'id':6,'name':'f','age':35,'money':3999.99},"`
+             `+ "{'id':7,'name':'g','age':35,'money':2400.00},"`
+             `+ "{'id':8,'name':'k','age':22,'money':1500.99},"`
+             `+ "{'id':8,'name':'h','age':22,'money':1500.99}"`
+             `+ "]}";`
+        `//这里展现了本工具包提供的最实用的JSON解析功能耗时：10ms，fastjson-1.2.58：90ms （配置 intel core i5-7200 2.5G 内存8G）`
+        `XList list = XMap.fromJSON(data).getXList("students"); `
+        `System.out.println(list.path("[3]{name}")); // d`
+        `System.out.println(list.project("id"));//[1, 2, 3, 4, 5, 6, 7, 8]`
+        `System.out.println(list.getXMap(3).getInt("age")==55);//true`
+        `//真实项目中list来源于数据库或远程API调用，同样可以执行如下的列表sql查询操作`
+        `String s = list.select("(money>1000 and age<30) or (money>3000 and age<40) order by -f:money,i:age,s:name").toPrettyJSON();     `
+        `System.out.println(s);`
+        `//支持更复杂的统计和排序功能`
+        `s = list.select("(money>1000 and age<30) or (money>3000 and age<40) group by age for count,sum money,avg money order by -i:count, +f:sum_money").toPrettyJSON();`
+        `System.out.println(s);`
+        `//支持两个数据集的innerJoin和leftJoin,例如 xxx 数据集和 yyy 数据集 按 product_id 关联`
+        `//s = xxx.innerJoin(yyy).select("status==true and sale_price>0"), "product_id").toPrettyJSON();`
+    `}`
+`}`
